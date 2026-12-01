@@ -60,21 +60,35 @@ kumbuka-cli mirror \
   --output kumbuka-mirror
 ```
 
-## Navigation order
+## Navigation
 
-By default, navigation shows folders before pages, then sorts by title. To place particular entries first, list their names in the desired order in `kumbuka-site.toml`:
+Without navigation configuration, Kumbuka automatically groups Markdown pages by directory and sorts folders before pages, then by title. To define an explicit navigation hierarchy, add ordered `[[navigation]]` entries to `kumbuka-site.toml`:
 
 ```toml
-[navigation]
-"/" = ["getting-started", "guides", "reference"]
-"guides" = ["installation", "configuration", "advanced"]
+[[navigation]]
+page = "configs/configuration.md"
+title = "Configs"
+
+[[navigation]]
+title = "Plugins"
+
+[[navigation.children]]
+page = "plugins/overview.md"
+
+[[navigation.children]]
+title = "Development"
+
+[[navigation.children.children]]
+page = "plugins/development/architecture.md"
+
+[[navigation.children.children]]
+page = "plugins-new/development/sdk.md"
+title = "SDK Guide"
 ```
 
-`"/"` represents the navigation root. Every other key names a parent folder or page path, relative to the Markdown source root. Array values are **direct child names**, not full paths; order them simply by moving names in the list. You may omit entries, which then follow using the default folder-first, alphabetical ordering. An empty array leaves its siblings in the default order.
+Entries appear in declaration order. `page` is the complete Markdown filename relative to `source_dir`, including its `.md` extension. `title` optionally overrides a page's navigation label without changing the document title or URL. An entry without `page` defines a section and requires `title` and at least one child. A page entry can also have `children`. Nesting is unlimited and **does not depend on filesystem directories**: pages from unrelated folders can share a section. A file can appear only once in the navigation tree.
 
-The same ordering is used on all generated pages, search, 404, and plugin subpage navigation. Both real pages and folders synthesized from nested Markdown paths can be ordered. The build rejects duplicate children, non-canonical paths, and missing pages or folders.
-
-Kumbuka's database-backed wiki manages navigation through **Administration → Navigation**; static sites configure their order separately. No additional configuration file is required.
+When an explicit navigation tree is configured, unlisted Markdown documents are omitted from menus but remain reachable at their generated URLs and through search. Missing files, invalid paths, duplicate page references, and empty sections fail the build. Navigation is generated consistently for all pages, search, 404, and plugin subpages. The database-backed wiki manages navigation separately in **Administration → Navigation**.
 
 ## Custom stylesheets
 

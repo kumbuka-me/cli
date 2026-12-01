@@ -7,140 +7,218 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kumbuka-me/kumbuka/pkg/navigation"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-// TestNavigationConfigReadsSiblingArrays checks the compact static-site TOML format.
-func TestNavigationConfigReadsSiblingArrays(t *testing.T) {
+// TestNavigationConfigReadsNestedEntries verifies arbitrary-depth TOML arrays of tables.
+func TestNavigationConfigReadsNestedEntries(t *testing.T) {
 	t.Parallel()
 	filename := filepath.Join(t.TempDir(), "site.toml")
-	require.NoError(t, os.WriteFile(filename, []byte(`[navigation]
-"/" = ["intro", "guides"]
-"guides" = ["basic", "advanced"]
+	require.NoError(t, os.WriteFile(filename, []byte(`[[navigation]]
+page = "configs/configuration.md"
+title = "Configs"
+
+[[navigation]]
+title = "Plugins"
+
+[[navigation.children]]
+page = "plugins/overview.md"
+
+[[navigation.children]]
+title = "Development"
+
+[[navigation.children.children]]
+page = "plugins/development/sdk.md"
+title = "SDK guide"
 `), 0o600))
 
 	cfg, err := LoadConfig(filename, true)
 	require.NoError(t, err)
-	assert.Equal(t, map[string][]string{
-		"/":      {"intro", "guides"},
-		"guides": {"basic", "advanced"},
+	assert.Equal(t, []NavigationEntry{
+		{Page: "configs/configuration.md", Title: "Configs"},
+		{Title: "Plugins", Children: []NavigationEntry{
+			{Page: "plugins/overview.md"},
+			{Title: "Development", Children: []NavigationEntry{{Page: "plugins/development/sdk.md", Title: "SDK guide"}}},
+		}},
 	}, cfg.Navigation)
 }
 
-// TestNavigationRejectsMalformedSiblingLists checks canonical parents, children, and duplicates.
-func TestNavigationRejectsMalformedSiblingLists(t *testing.T) {
+// TestNavigationRejectsInvalidEntries checks filenames, duplicate references, and empty sections.
+func TestNavigationRejectsInvalidEntries(t *testing.T) {
 	t.Parallel()
-	for name, order := range map[string]map[string][]string{
-		"blank parent":     {"": {"guides"}},
-		"absolute parent":  {"/guides": {"basic"}},
-		"trailing slash":   {"guides/": {"basic"}},
-		"dot parent":       {"guides/../other": {"basic"}},
-		"empty component":  {"guides//other": {"basic"}},
-		"backslash parent": {`guides\other`: {"basic"}},
-		"blank child":      {"/": {""}},
-		"nested child":     {"/": {"guides/basic"}},
-		"dot child":        {"/": {".."}},
-		"backslash child":  {"/": {`guides\basic`}},
-		"duplicate child":  {"/": {"guides", "guides"}},
-		"whitespace child": {"/": {" guides"}},
+	for name, entries := range map[string][]NavigationEntry{
+		"empty entry":       {{}},
+		"untitled section":  {{Children: []NavigationEntry{{Page: "a.md"}}}},
+		"empty section":     {{Title: "Empty"}},
+		"absolute path":     {{Page: "/docs/a.md"}},
+		"parent traversal":  {{Page: "docs/../a.md"}},
+		"dot component":     {{Page: "docs/./a.md"}},
+		"empty component":   {{Page: "docs//a.md"}},
+		"backslash path":    {{Page: `docs\a.md`}},
+		"missing extension": {{Page: "docs/a"}},
+		"wrong extension":   {{Page: "docs/a.txt"}},
+		"blank title":       {{Title: " ", Children: []NavigationEntry{{Page: "a.md"}}}},
+		"spaced title":      {{Page: "a.md", Title: " Title "}},
+		"duplicate file": {
+			{Page: "docs/a.md"},
+			{Title: "Elsewhere", Children: []NavigationEntry{{Page: "docs/a.md"}}},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			cfg := DefaultConfig()
-			cfg.Navigation = order
+			cfg.Navigation = entries
 			assert.ErrorContains(t, validateConfigValues(cfg), "navigation[")
 		})
 	}
 }
 
-// TestNavigationRejectsMissingChildren checks stale parent and child references.
-func TestNavigationRejectsMissingChildren(t *testing.T) {
+// TestNavigationRejectsLegacyFormat ensures obsolete map keys cannot silently pass.
+func TestNavigationRejectsLegacyFormat(t *testing.T) {
 	t.Parallel()
-	root := t.TempDir()
-	source := filepath.Join(root, "docs")
-	require.NoError(t, os.MkdirAll(filepath.Join(source, "guides"), 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(source, "index.md"), []byte("# Home\n"), 0o644))
-	require.NoError(t, os.WriteFile(filepath.Join(source, "guides", "basic.md"), []byte("# Basic\n"), 0o644))
-
-	t.Run("unknown parent", func(t *testing.T) {
-		cfg := DefaultConfig()
-		cfg.SourceDir = source
-		cfg.OutputDir = filepath.Join(root, "unknown-parent")
-		cfg.Navigation = map[string][]string{"missing": {"basic"}}
-		_, err := planBuild(cfg)
-		require.ErrorContains(t, err, `navigation["missing"] does not match a page or folder`)
-	})
-	t.Run("unknown child", func(t *testing.T) {
-		cfg := DefaultConfig()
-		cfg.SourceDir = source
-		cfg.OutputDir = filepath.Join(root, "unknown-child")
-		cfg.Navigation = map[string][]string{"guides": {"missing"}}
-		_, err := planBuild(cfg)
-		require.ErrorContains(t, err, `navigation["guides"] refers to missing child "missing"`)
-	})
-	t.Run("not direct child", func(t *testing.T) {
-		cfg := DefaultConfig()
-		cfg.SourceDir = source
-		cfg.OutputDir = filepath.Join(root, "not-direct")
-		cfg.Navigation = map[string][]string{"/": {"basic"}}
-		_, err := planBuild(cfg)
-		require.ErrorContains(t, err, `navigation["/"] refers to missing child "basic"`)
-	})
+	filename := filepath.Join(t.TempDir(), "site.toml")
+	require.NoError(t, os.WriteFile(filename, []byte(`[navigation]
+"/" = ["guides"]
+`), 0o600))
+	_, err := LoadConfig(filename, true)
+	require.Error(t, err)
 }
 
-// TestNavigationAppearsInEveryGeneratedNavigation checks pages and supporting routes.
-func TestNavigationAppearsInEveryGeneratedNavigation(t *testing.T) {
+// TestNavigationRejectsMissingPages reports exact missing filename and entry location.
+func TestNavigationRejectsMissingPages(t *testing.T) {
 	t.Parallel()
-	root := t.TempDir()
-	source := filepath.Join(root, "docs")
-	require.NoError(t, os.MkdirAll(filepath.Join(source, "guides"), 0o755))
-	for name, body := range map[string]string{
-		"index.md":           "# Home\n",
-		"alpha.md":           "# Alpha\n",
-		"zulu.md":            "# Zulu\n",
-		"guides/basic.md":    "# Basic\n",
-		"guides/advanced.md": "# Advanced\n",
-	} {
-		filename := filepath.Join(source, name)
-		require.NoError(t, os.WriteFile(filename, []byte(body), 0o644))
+	cfg := navigationTestConfig(t)
+	cfg.Navigation = []NavigationEntry{{Title: "Guides", Children: []NavigationEntry{{Page: "guides/missing.md"}}}}
+	_, err := planBuild(cfg)
+	require.ErrorContains(t, err, `navigation[0].children[0].page refers to missing Markdown file "guides/missing.md"`)
+}
+
+// TestNavigationPreservesExplicitHierarchy verifies cross-directory sections, labels, and order.
+func TestNavigationPreservesExplicitHierarchy(t *testing.T) {
+	t.Parallel()
+	cfg := navigationTestConfig(t)
+	cfg.Navigation = []NavigationEntry{
+		{Title: "Plugins", Children: []NavigationEntry{
+			{Page: "plugins/overview.md"},
+			{Title: "Development", Children: []NavigationEntry{
+				{Page: "plugins/development/architecture.md"},
+				{Page: "plugins-new/development/sdk.md", Title: "SDK guide"},
+			}},
+		}},
+		{Page: "configs/configuration.md", Title: "Configs"},
 	}
-	cfg := DefaultConfig()
-	cfg.SourceDir = source
-	cfg.OutputDir = filepath.Join(root, "output")
+
+	plan, err := planBuild(cfg)
+	require.NoError(t, err)
+	require.Len(t, plan.navigationTree, 2)
+	plugins := plan.navigationTree[0]
+	assert.Equal(t, "Plugins", plugins.Title)
+	assert.False(t, plugins.Page)
+	assert.Equal(t, 3, plugins.PageCount)
+	require.Len(t, plugins.Children, 2)
+	assert.Equal(t, "Overview", plugins.Children[0].Title)
+	assert.Equal(t, "plugins/overview", plugins.Children[0].Slug)
+	require.Len(t, plugins.Children[1].Children, 2)
+	assert.Equal(t, "plugins/development/architecture", plugins.Children[1].Children[0].Slug)
+	assert.Equal(t, "SDK guide", plugins.Children[1].Children[1].Title)
+	assert.Equal(t, "plugins-new/development/sdk", plugins.Children[1].Children[1].Slug)
+	assert.Equal(t, "Configs", plan.navigationTree[1].Title)
+	assert.Equal(t, "configs/configuration", plan.navigationTree[1].Slug)
+	assert.True(t, plan.navigationTree[1].Page)
+
+	active := activateNavigation(plan.navigationTree, "plugins-new/development/sdk")
+	assert.True(t, active[0].ContainsActive)
+	assert.True(t, active[0].Open)
+	assert.True(t, active[0].Children[1].ContainsActive)
+	assert.True(t, active[0].Children[1].Open)
+	assert.True(t, active[0].Children[1].Children[1].Active)
+	assert.False(t, active[1].Active)
+	assert.False(t, plan.navigationTree[0].ContainsActive, "base tree must remain immutable")
+}
+
+// TestNavigationPageCanHaveChildren permits document-linked sections.
+func TestNavigationPageCanHaveChildren(t *testing.T) {
+	t.Parallel()
+	cfg := navigationTestConfig(t)
+	cfg.Navigation = []NavigationEntry{{Page: "plugins/overview.md", Title: "Plugins", Children: []NavigationEntry{{Page: "plugins-new/development/sdk.md"}}}}
+	plan, err := planBuild(cfg)
+	require.NoError(t, err)
+	assert.True(t, plan.navigationTree[0].Page)
+	assert.Equal(t, "Plugins", plan.navigationTree[0].Title)
+	require.Len(t, navigation.Children(plan.navigationTree, "plugins/overview"), 1)
+}
+
+// TestNavigationUnlistedPagesStayAccessible verifies explicit navigation omits unlisted documents only from the menu.
+func TestNavigationUnlistedPagesStayAccessible(t *testing.T) {
+	t.Parallel()
+	cfg := navigationTestConfig(t)
 	cfg.SiteURL = "https://example.test/docs/"
-	cfg.Navigation = map[string][]string{
-		"/":      {"zulu", "guides"},
-		"guides": {"basic"},
+	cfg.Navigation = []NavigationEntry{
+		{Title: "Plugins", Children: []NavigationEntry{{Page: "plugins-new/development/sdk.md", Title: "SDK guide"}}},
+		{Page: "configs/configuration.md", Title: "Configs"},
 	}
 	builder := newBuilder(staticAssets)
 	builder.renderer = testMarkdownRenderer(t)
 	_, err := builder.build(context.Background(), cfg)
 	require.NoError(t, err)
 
-	// Explicitly listed entries precede unlisted siblings, including folders.
-	// Within the guides folder, Basic precedes the alphabetical Advanced default.
-	// Check each navigation independently: the topbar is rendered before the sidebar.
-	for _, file := range []string{"index.html", "alpha/index.html", "guides/basic/index.html", "search/index.html", "404.html"} {
+	for _, file := range []string{"index.html", "configs/configuration/index.html", "plugins/overview/index.html", "search/index.html", "404.html"} {
 		t.Run(file, func(t *testing.T) {
 			t.Parallel()
-			html, err := os.ReadFile(filepath.Join(cfg.OutputDir, filepath.FromSlash(file)))
+			content, err := os.ReadFile(filepath.Join(cfg.OutputDir, filepath.FromSlash(file)))
 			require.NoError(t, err)
-			output := string(html)
-
-			t.Run("sidebar", func(t *testing.T) {
-				markup := navigationMarkup(t, output, `<nav data-navigation data-navigation-remember="false">`)
-				assertNavigationOrder(t, markup, `data-nav-path="guides"`)
-			})
-			t.Run("topbar", func(t *testing.T) {
-				markup := navigationMarkup(t, output, `<nav class="desktop-top-navigation"`)
-				assertNavigationOrder(t, markup, `<span>guides</span>`)
-			})
+			markup := navigationMarkup(t, string(content), `<nav data-navigation data-navigation-remember="false">`)
+			assert.Contains(t, markup, "Plugins")
+			assert.Contains(t, markup, ">Configs</span>")
+			assert.Contains(t, markup, "SDK guide")
+			assert.NotContains(t, markup, `href="/docs/plugins/overview/"`)
+			assert.Less(t, strings.Index(markup, "Plugins"), strings.Index(markup, ">Configs</span>"))
+			topbar := navigationMarkup(t, string(content), `<nav class="desktop-top-navigation"`)
+			assert.Contains(t, topbar, "Plugins")
+			assert.Contains(t, topbar, "Configs")
+			assert.NotContains(t, topbar, `href="/docs/plugins/overview/"`)
+			if file == "configs/configuration/index.html" {
+				assert.Contains(t, string(content), "<title>Configuration · Documentation</title>")
+			}
 		})
 	}
 }
 
-// navigationMarkup extracts one navigation menu so assertions cannot span separate menus.
+// TestNavigationDefaultsToFilesystemTree confirms no navigation entries retain automatic discovery.
+func TestNavigationDefaultsToFilesystemTree(t *testing.T) {
+	t.Parallel()
+	cfg := navigationTestConfig(t)
+	plan, err := planBuild(cfg)
+	require.NoError(t, err)
+	assert.Len(t, plan.navigationTree, 3)
+	assert.Equal(t, "configs", plan.navigationTree[0].Title)
+}
+
+// navigationTestConfig creates a source tree with files in unrelated directories.
+func navigationTestConfig(t *testing.T) Config {
+	t.Helper()
+	root := t.TempDir()
+	source := filepath.Join(root, "docs")
+	for name, body := range map[string]string{
+		"index.md":                            "# Home\n",
+		"configs/configuration.md":            "# Configuration\n",
+		"plugins/overview.md":                 "# Overview\n",
+		"plugins/development/architecture.md": "# Architecture\n",
+		"plugins-new/development/sdk.md":      "# SDK\n",
+	} {
+		filename := filepath.Join(source, filepath.FromSlash(name))
+		require.NoError(t, os.MkdirAll(filepath.Dir(filename), 0o755))
+		require.NoError(t, os.WriteFile(filename, []byte(body), 0o644))
+	}
+	cfg := DefaultConfig()
+	cfg.SourceDir = source
+	cfg.OutputDir = filepath.Join(root, "output")
+	return cfg
+}
+
+// navigationMarkup extracts the relevant menu without mixing sidebar and topbar assertions.
 func navigationMarkup(t *testing.T, output, start string) string {
 	t.Helper()
 	_, markup, found := strings.Cut(output, start)
@@ -148,43 +226,4 @@ func navigationMarkup(t *testing.T, output, start string) string {
 	markup, _, found = strings.Cut(markup, "</nav>")
 	require.True(t, found, "navigation menu %q is not closed", start)
 	return markup
-}
-
-// assertNavigationOrder checks explicit root ordering and nested sibling ordering.
-func assertNavigationOrder(t *testing.T, markup, guidesMarker string) {
-	t.Helper()
-	zulu := strings.Index(markup, `href="/docs/zulu/"`)
-	guides := strings.Index(markup, guidesMarker)
-	alpha := strings.Index(markup, `href="/docs/alpha/"`)
-	basic := strings.Index(markup, `href="/docs/guides/basic/"`)
-	advanced := strings.Index(markup, `href="/docs/guides/advanced/"`)
-	require.NotEqual(t, -1, zulu)
-	require.NotEqual(t, -1, guides)
-	require.NotEqual(t, -1, alpha)
-	require.NotEqual(t, -1, basic)
-	require.NotEqual(t, -1, advanced)
-	assert.Less(t, zulu, guides)
-	assert.Less(t, guides, alpha)
-	assert.Less(t, basic, advanced)
-}
-
-// TestNavigationAppliesToPluginSubpages checks the shared static capability tree.
-func TestNavigationAppliesToPluginSubpages(t *testing.T) {
-	t.Parallel()
-	root := t.TempDir()
-	source := filepath.Join(root, "docs")
-	require.NoError(t, os.MkdirAll(filepath.Join(source, "guides"), 0o755))
-	for _, name := range []string{"index.md", "guides/advanced.md", "guides/basic.md"} {
-		require.NoError(t, os.WriteFile(filepath.Join(source, name), []byte("# Page\n"), 0o644))
-	}
-	cfg := DefaultConfig()
-	cfg.SourceDir = source
-	cfg.OutputDir = filepath.Join(root, "output")
-	cfg.Navigation = map[string][]string{"guides": {"basic"}}
-	plan, err := planBuild(cfg)
-	require.NoError(t, err)
-	children := plan.navigationTree[0].Children
-	require.Len(t, children, 2)
-	assert.Equal(t, "guides/basic", children[0].Slug)
-	assert.Equal(t, "guides/advanced", children[1].Slug)
 }

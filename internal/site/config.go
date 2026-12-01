@@ -45,8 +45,8 @@ type Config struct {
 	NavigationStyle domain.NavigationStyle `toml:"navigation_style"`
 	// NavigationDensity selects the navigation spacing preset.
 	NavigationDensity domain.NavigationDensity `toml:"navigation_density"`
-	// Navigation lists ordered direct children by parent path; omitted children use default sorting.
-	Navigation map[string][]string `toml:"navigation"`
+	// Navigation defines an optional ordered tree of explicit pages and sections.
+	Navigation []NavigationEntry `toml:"navigation"`
 	// SidebarWidth is the desktop sidebar width in pixels.
 	SidebarWidth int `toml:"sidebar_width"`
 	// ExpandContentWhenHidden lets static pages reclaim hidden navigation and page-contents space.
