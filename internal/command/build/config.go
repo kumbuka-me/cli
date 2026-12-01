@@ -23,7 +23,7 @@ type Config struct {
 func BindFlags(flags *tinyflags.FlagSet) func() (Config, error) {
 	defaults := site.DefaultConfig()
 
-	configPath := flags.String("config", site.DefaultConfigPath, "TOML site configuration file").
+	configPath := flags.String("config", site.DefaultConfigPath, "YAML site configuration file (legacy TOML supported)").
 		Placeholder("FILE")
 	siteName := flags.String("site-name", defaults.SiteName, "Site title").
 		NotEmpty().

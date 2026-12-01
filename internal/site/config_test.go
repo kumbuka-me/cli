@@ -384,3 +384,84 @@ unused_option = "value"
 	var original *toml.StrictMissingError
 	assert.True(t, errors.As(err, &original))
 }
+
+// TestYAMLSiteConfig reads the primary YAML format with all configurable external link options.
+func TestYAMLSiteConfig(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	file := filepath.Join(root, "kumbuka-site.yaml")
+	require.NoError(t, os.WriteFile(file, []byte(`site_name: Kumbuka
+site_url: https://example.test/docs/
+source_dir: content
+output_dir: site
+navigation_style: tree
+navigation_density: compact
+expand_content_when_hidden: false
+sidebar_width: 300
+robots: disallow
+external_links:
+  - label: Repository
+    url: https://github.com/kumbuka-me/kumbuka
+    icon: github-simple
+    description: GitHub
+    hover_effect: lift
+    hover_text: "{{label}} | {{description}}"
+nav:
+  - Getting Started: getting-started.md
+  - Installation:
+      - Docker: installation/docker.md
+      - Kubernetes: installation/kubernetes.md
+  - Configuration: configuration.md
+`), 0o600))
+
+	config, err := LoadConfig(file, true)
+	require.NoError(t, err)
+	assert.Equal(t, "Kumbuka", config.SiteName)
+	assert.Equal(t, "https://example.test/docs/", config.SiteURL)
+	assert.Equal(t, "content", config.SourceDir)
+	assert.Equal(t, domain.NavigationStyleTree, config.NavigationStyle)
+	assert.Equal(t, domain.NavigationDensityCompact, config.NavigationDensity)
+	assert.False(t, config.ExpandContentWhenHidden)
+	assert.Equal(t, 300, config.SidebarWidth)
+	assert.Equal(t, domain.RobotsPolicyDisallow, config.RobotsPolicy)
+	require.Len(t, config.ExternalLinks, 1)
+	assert.Equal(t, "lift", string(config.ExternalLinks[0].HoverEffect))
+	assert.Equal(t, "{{label}} | {{description}}", config.ExternalLinks[0].HoverText)
+	assert.Equal(t, []NavigationEntry{
+		{Title: "Getting Started", Page: "getting-started.md"},
+		{Title: "Installation", Children: []NavigationEntry{
+			{Title: "Docker", Page: "installation/docker.md"},
+			{Title: "Kubernetes", Page: "installation/kubernetes.md"},
+		}},
+		{Title: "Configuration", Page: "configuration.md"},
+	}, config.Navigation)
+}
+
+// TestYAMLSiteRejectsUnknownFields rejects typos instead of silently using defaults.
+func TestYAMLSiteRejectsUnknownFields(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "site.yaml")
+	require.NoError(t, os.WriteFile(file, []byte("site_name: Kumbuka\nnot_a_setting: yes\n"), 0o600))
+	_, err := LoadConfig(file, true)
+	require.ErrorContains(t, err, "not_a_setting")
+}
+
+// TestYAMLSiteRejectsMultipleDocuments rejects configuration streams.
+func TestYAMLSiteRejectsMultipleDocuments(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "site.yaml")
+	require.NoError(t, os.WriteFile(file, []byte("site_name: One\n---\nsite_name: Two\n"), 0o600))
+	_, err := LoadConfig(file, true)
+	require.ErrorContains(t, err, "multiple YAML documents")
+}
+
+// TestYAMLSiteRetainsDefaults ensures empty YAML is equivalent to an omitted configuration.
+func TestYAMLSiteRetainsDefaults(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "site.yaml")
+	require.NoError(t, os.WriteFile(file, nil, 0o600))
+	config, err := LoadConfig(file, true)
+	require.NoError(t, err)
+	assert.Equal(t, "Documentation", config.SiteName)
+	assert.True(t, config.ExpandContentWhenHidden)
+}

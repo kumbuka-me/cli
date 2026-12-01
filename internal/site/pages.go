@@ -292,21 +292,6 @@ func validateWikiLinks(page sourcePage, targets map[string]string) error {
 	return nil
 }
 
-// expandedPrefixes returns navigation ancestors that should be expanded for a route.
-func expandedPrefixes(route string) []string {
-	parts := strings.Split(strings.Trim(route, "/"), "/")
-	if len(parts) <= 1 {
-		return nil
-	}
-
-	expanded := make([]string, 0, len(parts)-1)
-	for index := 1; index < len(parts); index++ {
-		expanded = append(expanded, strings.Join(parts[:index], "/"))
-	}
-
-	return expanded
-}
-
 // processRenderedHTML removes the duplicate title, rewrites local URLs, and extracts search text.
 func processRenderedHTML(
 	rendered, sourcePath string,

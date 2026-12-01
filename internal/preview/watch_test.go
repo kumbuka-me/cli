@@ -10,12 +10,12 @@ func TestSnapshotDetectsFileChangesAndMissingFiles(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	missing := filepath.Join(root, "kumbuka-site.toml")
+	missing := filepath.Join(root, "kumbuka-site.yaml")
 	before, err := snapshot([]string{root, missing})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(missing, []byte("site_name = \"Docs\""), 0o644); err != nil {
+	if err := os.WriteFile(missing, []byte("site_name: Docs"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	after, err := snapshot([]string{root, missing})

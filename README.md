@@ -19,7 +19,7 @@ kumbuka-cli plugins --help
 Build a static site:
 
 ```sh
-kumbuka-cli build --config kumbuka-site.toml
+kumbuka-cli build --config kumbuka-site.yaml
 ```
 
 Plugins can publish passive SVGs during the build through the generic SDK artifact API. The CLI writes content-addressed images under `assets/rendered/`; only plugin content that explicitly requests browser interactivity needs a browser renderer at viewing time. No Node.js or Chromium installation is required by CLI users.
@@ -27,7 +27,7 @@ Plugins can publish passive SVGs during the build through the generic SDK artifa
 Preview a local site with automatic rebuilds and browser reloads:
 
 ```sh
-kumbuka-cli serve --config kumbuka-site.toml
+kumbuka-cli serve --config kumbuka-site.yaml
 ```
 
 By default, `serve` listens on `127.0.0.1:8000`, builds the site before serving, and watches Markdown, configuration, assets, and the plugin dependency file for changes.
@@ -62,41 +62,33 @@ kumbuka-cli mirror \
 
 ## Navigation
 
-Without navigation configuration, Kumbuka automatically groups Markdown pages by directory and sorts folders before pages, then by title. To define an explicit navigation hierarchy, add ordered `[[navigation]]` entries to `kumbuka-site.toml`:
+Without `nav`, Kumbuka discovers Markdown pages from the filesystem. To customize labels, nesting, and order, use the MkDocs-style `nav` list in `kumbuka-site.yaml`:
 
-```toml
-[[navigation]]
-page = "configs/configuration.md"
-title = "Configs"
-
-[[navigation]]
-title = "Plugins"
-
-[[navigation.children]]
-page = "plugins/overview.md"
-
-[[navigation.children]]
-title = "Development"
-
-[[navigation.children.children]]
-page = "plugins/development/architecture.md"
-
-[[navigation.children.children]]
-page = "plugins-new/development/sdk.md"
-title = "SDK Guide"
+```yaml
+nav:
+  - Getting Started: getting-started.md
+  - Installation:
+      - Docker: installation/docker.md
+      - Kubernetes: installation/kubernetes.md
+  - Configuration: configuration.md
+  - Development:
+      - Plugins:
+          - SDK: development/plugins/sdk.md
 ```
 
-Entries appear in declaration order. `page` is the complete Markdown filename relative to `source_dir`, including its `.md` extension. `title` optionally overrides a page's navigation label without changing the document title or URL. An entry without `page` defines a section and requires `title` and at least one child. A page entry can also have `children`. Nesting is unlimited and **does not depend on filesystem directories**: pages from unrelated folders can share a section. A file can appear only once in the navigation tree.
+Paths are relative to `source_dir` and include `.md`. Labels are optional: a plain filename uses the page title. Lists represent nested sections, and pages can be grouped independently of their actual directory structure. Unlisted pages are generated and searchable, but omitted from navigation. The build rejects duplicate pages and missing files. To attach children to a page, use `- page: ...` with `title:` and `children:`.
 
-When an explicit navigation tree is configured, unlisted Markdown documents are omitted from menus but remain reachable at their generated URLs and through search. Missing files, invalid paths, duplicate page references, and empty sections fail the build. Navigation is generated consistently for all pages, search, 404, and plugin subpages. The database-backed wiki manages navigation separately in **Administration → Navigation**.
+Legacy `.toml` site configurations continue to load when explicitly passed through `--config`; YAML is the default for new sites. Themes are YAML-only: any custom theme `.toml` file must be converted to `.yaml`.
+
+Kumbuka's database-backed wiki manages its own navigation through **Administration → Navigation**.
 
 ## Custom stylesheets
 
-Static navigation defaults to regular links (400), medium sections and actions (500), and semibold active links (600). To override these or other styles, add an optional stylesheet in `kumbuka-site.toml`:
+Static navigation defaults to regular links (400), medium sections and actions (500), and semibold active links (600). To override these or other styles, add an optional stylesheet in `kumbuka-site.yaml`:
 
-```toml
-assets_dir = "assets"
-custom_css = "assets/custom.css"
+```yaml
+assets_dir: assets
+custom_css: assets/custom.css
 ```
 
 Paths are relative to the configuration file. The stylesheet is copied into the site and loaded after built-in and plugin styles on every page, including search and 404 pages. `serve` watches it for changes. A missing file fails the build.

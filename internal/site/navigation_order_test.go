@@ -12,7 +12,38 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestNavigationConfigReadsNestedEntries verifies arbitrary-depth TOML arrays of tables.
+// TestYAMLNavigationSupportsExplicitPagesAndChildren verifies YAML page-linked sections.
+func TestYAMLNavigationSupportsExplicitPagesAndChildren(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "site.yaml")
+	require.NoError(t, os.WriteFile(file, []byte(`nav:
+  - page: plugins/overview.md
+    title: Plugins
+    children:
+      - SDK: plugins-new/development/sdk.md
+  - configuration.md
+`), 0o600))
+	cfg, err := LoadConfig(file, true)
+	require.NoError(t, err)
+	assert.Equal(t, []NavigationEntry{
+		{Page: "plugins/overview.md", Title: "Plugins", Children: []NavigationEntry{{Title: "SDK", Page: "plugins-new/development/sdk.md"}}},
+		{Page: "configuration.md"},
+	}, cfg.Navigation)
+}
+
+// TestYAMLNavigationRejectsMalformedEntries verifies errors for invalid inline syntax.
+func TestYAMLNavigationRejectsMalformedEntries(t *testing.T) {
+	t.Parallel()
+	file := filepath.Join(t.TempDir(), "site.yaml")
+	require.NoError(t, os.WriteFile(file, []byte(`nav:
+  - Plugins:
+      unexpected: map
+`), 0o600))
+	_, err := LoadConfig(file, true)
+	require.ErrorContains(t, err, "navigation")
+}
+
+// TestNavigationConfigReadsNestedEntries verifies legacy TOML arrays of tables.
 func TestNavigationConfigReadsNestedEntries(t *testing.T) {
 	t.Parallel()
 	filename := filepath.Join(t.TempDir(), "site.toml")
