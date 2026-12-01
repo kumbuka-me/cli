@@ -7,6 +7,7 @@ import (
 	"html/template"
 	"io/fs"
 	"slices"
+	"strings"
 
 	"github.com/kumbuka-me/cli/internal/stagedwrite"
 	"github.com/kumbuka-me/kumbuka/pkg/domain"
@@ -126,6 +127,8 @@ type buildPlan struct {
 	wikiTargets map[string]string
 	// navigationPages is the flat navigation input derived from pages.
 	navigationPages []navigation.Page
+	// navigationOrder holds resolved ordering positions for page and folder routes.
+	navigationOrder map[string]int
 	// navigationTree is the hierarchy exposed to page-scoped plugin capabilities.
 	navigationTree []navigation.Node
 	// themeData is the serialized theme catalog embedded into generated pages.
@@ -259,6 +262,10 @@ func planBuild(config Config) (buildPlan, error) {
 
 	routesBySource, wikiTargets := indexPages(pages)
 	navigationPages := buildNavigationPages(pages)
+	navigationOrder, err := resolveNavigationOrder(config.Navigation, navigationPages)
+	if err != nil {
+		return buildPlan{}, err
+	}
 	return buildPlan{
 		config:          config,
 		basePath:        basePath,
@@ -266,7 +273,8 @@ func planBuild(config Config) (buildPlan, error) {
 		routesBySource:  routesBySource,
 		wikiTargets:     wikiTargets,
 		navigationPages: navigationPages,
-		navigationTree:  navigation.Build(navigationPages, navigation.Options{}),
+		navigationOrder: navigationOrder,
+		navigationTree:  navigation.Build(navigationPages, navigation.Options{Order: navigationOrder}),
 		themeData:       themeData,
 	}, nil
 }
@@ -300,6 +308,39 @@ func buildNavigationPages(pages []sourcePage) []navigation.Page {
 	}
 
 	return navigationPages
+}
+
+// resolveNavigationOrder resolves ordered sibling lists into the shared tree's position map.
+func resolveNavigationOrder(configured map[string][]string, pages []navigation.Page) (map[string]int, error) {
+	if len(configured) == 0 {
+		return nil, nil
+	}
+
+	available := make(map[string]bool)
+	for _, page := range pages {
+		parts := strings.Split(page.Slug, "/")
+		for length := 1; length <= len(parts); length++ {
+			available[strings.Join(parts[:length], "/")] = true
+		}
+	}
+
+	order := make(map[string]int)
+	for parent, children := range configured {
+		if parent != "/" && !available[parent] {
+			return nil, fmt.Errorf("navigation[%q] does not match a page or folder", parent)
+		}
+		for position, child := range children {
+			route := child
+			if parent != "/" {
+				route = parent + "/" + child
+			}
+			if !available[route] {
+				return nil, fmt.Errorf("navigation[%q] refers to missing child %q", parent, child)
+			}
+			order[route] = position
+		}
+	}
+	return order, nil
 }
 
 // commonViewData assembles template data shared by every generated page.
@@ -352,7 +393,7 @@ func renderPages(
 		page.SearchText = rendered.searchText
 		page.Contents = rendered.contents
 
-		data := pageViewData(common, *page, plan.navigationPages)
+		data := pageViewData(common, *page, plan.navigationPages, plan.navigationOrder)
 		if err := writeTemplate(templates.page, outputFilename(plan.config.OutputDir, page.Route), data); err != nil {
 			return nil, err
 		}
@@ -423,13 +464,14 @@ func renderPage(
 }
 
 // pageViewData adds page-specific values to the shared static template data.
-func pageViewData(common viewData, page sourcePage, navigationPages []navigation.Page) viewData {
+func pageViewData(common viewData, page sourcePage, navigationPages []navigation.Page, order map[string]int) viewData {
 	data := common
 	data.Title = page.Title
 	data.CurrentRoute = page.Route
 	data.Navigation = navigation.Build(navigationPages, navigation.Options{
 		ActiveSlug: page.Route,
 		Expanded:   expandedPrefixes(page.Route),
+		Order:      order,
 	})
 	data.HTML = page.HTML
 	data.PageContents = page.Contents
@@ -458,7 +500,7 @@ func writeSupportFiles(templates siteTemplates, plan buildPlan, common viewData,
 func writeSearchPage(tmpl *template.Template, plan buildPlan, common viewData) error {
 	data := common
 	data.Title = "Search"
-	data.Navigation = navigation.Build(plan.navigationPages, navigation.Options{})
+	data.Navigation = navigation.Build(plan.navigationPages, navigation.Options{Order: plan.navigationOrder})
 	return writeTemplate(tmpl, outputFile(plan.config.OutputDir, "search", "index.html"), data)
 }
 
@@ -466,7 +508,7 @@ func writeSearchPage(tmpl *template.Template, plan buildPlan, common viewData) e
 func writeNotFoundPage(tmpl *template.Template, plan buildPlan, common viewData) error {
 	data := common
 	data.Title = "Page not found"
-	data.Navigation = navigation.Build(plan.navigationPages, navigation.Options{})
+	data.Navigation = navigation.Build(plan.navigationPages, navigation.Options{Order: plan.navigationOrder})
 	return writeTemplate(tmpl, outputFile(plan.config.OutputDir, "404.html"), data)
 }
 

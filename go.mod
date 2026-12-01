@@ -6,7 +6,7 @@ require (
 	github.com/containeroo/appkit v0.11.1
 	github.com/containeroo/tinyflags v0.14.0
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/kumbuka-me/kumbuka v0.70.1
+	github.com/kumbuka-me/kumbuka v0.71.0
 	github.com/kumbuka-me/sdk v0.33.0
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/stretchr/testify v1.12.1

@@ -60,6 +60,22 @@ kumbuka-cli mirror \
   --output kumbuka-mirror
 ```
 
+## Navigation order
+
+By default, navigation shows folders before pages, then sorts by title. To place particular entries first, list their names in the desired order in `kumbuka-site.toml`:
+
+```toml
+[navigation]
+"/" = ["getting-started", "guides", "reference"]
+"guides" = ["installation", "configuration", "advanced"]
+```
+
+`"/"` represents the navigation root. Every other key names a parent folder or page path, relative to the Markdown source root. Array values are **direct child names**, not full paths; order them simply by moving names in the list. You may omit entries, which then follow using the default folder-first, alphabetical ordering. An empty array leaves its siblings in the default order.
+
+The same ordering is used on all generated pages, search, 404, and plugin subpage navigation. Both real pages and folders synthesized from nested Markdown paths can be ordered. The build rejects duplicate children, non-canonical paths, and missing pages or folders.
+
+Kumbuka's database-backed wiki manages navigation through **Administration → Navigation**; static sites configure their order separately. No additional configuration file is required.
+
 ## Custom stylesheets
 
 Static navigation defaults to regular links (400), medium sections and actions (500), and semibold active links (600). To override these or other styles, add an optional stylesheet in `kumbuka-site.toml`:
@@ -92,18 +108,26 @@ Omit `custom_css` to use the defaults.
 
 The CLI consumes reusable runtime packages from `github.com/kumbuka-me/kumbuka/pkg/...` while keeping all CLI-specific implementations under `internal/`.
 
-For local development of an unreleased server change, use a workspace beside both repositories rather than committing a `replace` directive:
+For local development of an unreleased Kumbuka server change, make sure **both** repositories are included in the same Go workspace. Otherwise, the CLI uses the released `github.com/kumbuka-me/kumbuka` version pinned in `go.mod`, which may not include the latest navigation API. From the directory containing both checkouts:
 
 ```sh
-go work init ./kumbuka ./cli
+if [ -f go.work ]; then
+  go work use ./kumbuka ./cli
+else
+  go work init ./kumbuka ./cli
+fi
 ```
 
-Then build and test normally:
+Then verify the local source is selected and run the checks from the CLI repository:
 
 ```sh
-make build
+cd cli
+go list -m -f '{{.Dir}}' github.com/kumbuka-me/kumbuka
+make vet
 make test
 ```
+
+Do not commit a temporary `replace` directive. When releasing the CLI independently, update its pinned Kumbuka dependency to a version containing the navigation API.
 
 ## License
 
