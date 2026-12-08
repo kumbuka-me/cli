@@ -3,8 +3,8 @@ module github.com/kumbuka-me/cli
 go 1.27.0
 
 require (
-	github.com/containeroo/appkit v0.12.0
-	github.com/containeroo/tinyflags v0.14.0
+	github.com/containeroo/appkit v0.13.0
+	github.com/containeroo/tinyflags v0.15.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/kumbuka-me/kumbuka v0.72.1
 	github.com/kumbuka-me/sdk v0.33.0
