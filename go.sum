@@ -1,7 +1,7 @@
 github.com/aymerick/douceur v0.2.0 h1:Mv+mAeH1Q+n9Fr+oyamOlAkUNPWPlA8PPGR0QAaYuPk=
 github.com/aymerick/douceur v0.2.0/go.mod h1:wlT5vV2O3h55X9m7iVYN0TBM0NH/MmbLnd30/FjWUq4=
-github.com/containeroo/appkit v0.13.0 h1:5bhRssRxOsp7HBtANNRatuaF6o7SnU8OM8qumD7sLtk=
-github.com/containeroo/appkit v0.13.0/go.mod h1:XkMUjNIHEGxKLN85n6pBAmcT8cj3P8bJhrcgXdgbAoY=
+github.com/containeroo/appkit v0.14.0 h1:L9ecDVjMjUSFmjHsBTXga4B7M3i5GucTsDZAp/rAgvE=
+github.com/containeroo/appkit v0.14.0/go.mod h1:XkMUjNIHEGxKLN85n6pBAmcT8cj3P8bJhrcgXdgbAoY=
 github.com/containeroo/httpkit v0.3.0 h1:Wnp4fAWVYkfFO5s90nEseVzVZwzf4m+mA2j3FBPhWqk=
 github.com/containeroo/httpkit v0.3.0/go.mod h1:Bls6WhCGipr/1GfPq/pNNfTVyBTaKM76c6/nqR0ep+4=
 github.com/containeroo/tinyflags v0.15.0 h1:4hZDfAs9pWzCmkUAYoevFPLu45IB+QCOqhWqYE7D0mc=
@@ -23,10 +23,10 @@ github.com/jackc/puddle/v2 v2.2.3 h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao
 github.com/jackc/puddle/v2 v2.2.3/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=
 github.com/kaugesaar/lucide-go v0.48.0 h1:9ifrHwq5eYmlH7NasanFCf+su9jZ0aIYG5vq6sFsDdw=
 github.com/kaugesaar/lucide-go v0.48.0/go.mod h1:XewB1pV8an9xmQ3+x7riCwjCtCrwfeUTaI3fiBhfjbY=
-github.com/kumbuka-me/kumbuka v0.72.2 h1:0fnHbyEVfE2XlZ9mVeIULZfRi0B9h3zvYVGbHtN5DIU=
-github.com/kumbuka-me/kumbuka v0.72.2/go.mod h1:E/QmvXO7H2InE5XJbixiS4UK8fOL8K47ZRu8V8YaHW8=
-github.com/kumbuka-me/sdk v0.33.0 h1:65f5UWXzrpO8+uu1Zu2Y/NW620d69AaxRp0TXslxm9k=
-github.com/kumbuka-me/sdk v0.33.0/go.mod h1://CekM7nE4D2Nd6wODdfnEgtg1F4VkY9Lei9NRVvuHo=
+github.com/kumbuka-me/kumbuka v0.74.0 h1:J413DclLi0J0mTQ+DPhuZEnb4KgsRaEm03hzWuRLKN4=
+github.com/kumbuka-me/kumbuka v0.74.0/go.mod h1:rkK9cw7I054qC0pnpNfvsa0YCInI8dgqkXZ1/BevVHk=
+github.com/kumbuka-me/sdk v0.34.0 h1:IZj+AZXhlf2UDr5dWL3Nc57GFbjX1Anri92cn78Rq9o=
+github.com/kumbuka-me/sdk v0.34.0/go.mod h1:C6vsLi2LhFGW/2qT1GiKBQid3MFyTb5kAB8dtopQXaE=
 github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
 github.com/microcosm-cc/bluemonday v1.0.27/go.mod h1:jFi9vgW+H7c3V0lb6nR74Ib/DIB5OBs92Dimizgw2cA=
 github.com/pelletier/go-toml/v2 v2.4.3 h1:GTRvJQutkOSftxIFD5xw9aepkYNuPWmVJpffdDPYVpY=
