@@ -138,3 +138,17 @@ Do not commit a temporary `replace` directive. When releasing the CLI independen
 ## License
 
 Licensed under the [Apache License 2.0](./LICENSE).
+
+## Source-backed code blocks
+
+Use `source="..."` after a fenced code block language to render an existing text file with any enabled renderer:
+
+````markdown
+```openapi source="docs/openapi.yaml"
+```
+
+```mermaid source="docs/architecture.mmd"
+```
+````
+
+Paths are relative to the site configuration directory, not the Markdown page. The optional `file:` prefix is equivalent. No additional source list is needed. Only use trusted project checkouts: non-hidden regular files inside the configuration directory may be published by Markdown authors. Do not build untrusted Markdown in a checkout containing credentials or other private files. Absolute paths, traversal, hidden paths, symlinks and generated output are rejected. Each source must be UTF-8 text (up to 256 KiB), and the fence body must be empty. The preview watcher discovers local source references and rebuilds when they change.

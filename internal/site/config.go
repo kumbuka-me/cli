@@ -20,6 +20,10 @@ const DefaultConfigPath = "kumbuka-site.yaml"
 
 // Config contains filesystem-backed static site build settings.
 type Config struct {
+	// ProjectRoot is the directory containing the site configuration, not a YAML option.
+	ProjectRoot string `toml:"-" yaml:"-"`
+	// publishedOutputDir retains the real output directory during staged builds.
+	publishedOutputDir string
 	// Logo is the optional site logo file.
 	Logo string `toml:"logo" yaml:"logo"`
 	// Favicon is the optional modern favicon file.
@@ -196,6 +200,7 @@ func ValidateSidebarWidth(width int) error {
 
 // resolvePaths resolves config-owned filesystem paths relative to the config file.
 func (c *Config) resolvePaths(configDir string) {
+	c.ProjectRoot = configDir
 	resolveRelativePath(configDir, &c.Logo)
 	resolveRelativePath(configDir, &c.Favicon)
 	resolveRelativePath(configDir, &c.FaviconICO)

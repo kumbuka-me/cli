@@ -157,6 +157,7 @@ func (b *builder) build(ctx context.Context, config Config) (buildResult, error)
 	err := stagedwrite.ReplaceDirectory(outputDir, func(staging string) error {
 		stagedConfig := config
 		stagedConfig.OutputDir = staging
+		stagedConfig.publishedOutputDir = outputDir
 
 		built, err := b.buildInto(ctx, stagedConfig)
 		if err != nil {
@@ -397,7 +398,7 @@ func renderPage(
 		page.Markdown,
 		resolveWiki,
 		options,
-		md.Functions{Context: ctx, Capabilities: capabilities},
+		md.Functions{Context: ctx, Capabilities: capabilities, SourceResolver: localSourceResolver(plan.config)},
 	)
 	if err != nil {
 		return renderedPage{}, fmt.Errorf("render %s: %w", page.SourcePath, err)

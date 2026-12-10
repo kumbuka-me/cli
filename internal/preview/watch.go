@@ -20,7 +20,7 @@ const (
 
 // WatchPaths lists source files and directories whose changes require a site rebuild.
 func WatchPaths(config site.Config, configPath string) []string {
-	return []string{
+	return append([]string{
 		configPath,
 		config.SourceDir,
 		config.AssetsDir,
@@ -29,7 +29,7 @@ func WatchPaths(config site.Config, configPath string) []string {
 		config.FaviconICO,
 		config.CustomCSS,
 		config.PluginsFile,
-	}
+	}, site.SourceWatchPaths(config)...)
 }
 
 // fileState captures enough filesystem metadata to detect edits without reading file contents.
@@ -88,7 +88,8 @@ func Watch(ctx context.Context, paths func() []string, rebuild func(), onError f
 
 // watch implements the poll/debounce loop with injectable timing for deterministic tests.
 func watch(ctx context.Context, paths func() []string, rebuild func(), onError func(error), interval, debounce time.Duration) {
-	previous, err := snapshot(paths())
+	watchedPaths := paths()
+	previous, err := snapshot(watchedPaths)
 	if err != nil {
 		onError(err)
 		return
@@ -102,7 +103,7 @@ func watch(ctx context.Context, paths func() []string, rebuild func(), onError f
 			return
 		case <-ticker.C:
 		}
-		current, err := snapshot(paths())
+		current, err := snapshot(watchedPaths)
 		if err != nil {
 			onError(err)
 			continue
@@ -115,9 +116,10 @@ func watch(ctx context.Context, paths func() []string, rebuild func(), onError f
 			continue
 		}
 		changedAt = time.Time{}
-		beforePaths := paths()
+		beforePaths := watchedPaths
 		rebuild()
 		afterPaths := paths()
+		watchedPaths = afterPaths
 		updated, err := snapshot(afterPaths)
 		if err != nil {
 			onError(err)
