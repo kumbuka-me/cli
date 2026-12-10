@@ -23,8 +23,8 @@ github.com/jackc/puddle/v2 v2.2.3 h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao
 github.com/jackc/puddle/v2 v2.2.3/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=
 github.com/kaugesaar/lucide-go v0.48.0 h1:9ifrHwq5eYmlH7NasanFCf+su9jZ0aIYG5vq6sFsDdw=
 github.com/kaugesaar/lucide-go v0.48.0/go.mod h1:XewB1pV8an9xmQ3+x7riCwjCtCrwfeUTaI3fiBhfjbY=
-github.com/kumbuka-me/kumbuka v0.72.1 h1:kgq5fqVkeh5O6khwJMFZSIalUw0h70o1cY4huT05RXQ=
-github.com/kumbuka-me/kumbuka v0.72.1/go.mod h1:2zHbv/BlqqhvEfWwd49NhbYUN3Oi+tvZLEydDtiTvwU=
+github.com/kumbuka-me/kumbuka v0.72.2 h1:0fnHbyEVfE2XlZ9mVeIULZfRi0B9h3zvYVGbHtN5DIU=
+github.com/kumbuka-me/kumbuka v0.72.2/go.mod h1:E/QmvXO7H2InE5XJbixiS4UK8fOL8K47ZRu8V8YaHW8=
 github.com/kumbuka-me/sdk v0.33.0 h1:65f5UWXzrpO8+uu1Zu2Y/NW620d69AaxRp0TXslxm9k=
 github.com/kumbuka-me/sdk v0.33.0/go.mod h1://CekM7nE4D2Nd6wODdfnEgtg1F4VkY9Lei9NRVvuHo=
 github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
@@ -40,8 +40,8 @@ github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWD
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/tetratelabs/wazero v1.12.0 h1:DuWcpNu/FzgEXgGBDp8J1Spc+CWOvvtvVyjKlaZopYU=
 github.com/tetratelabs/wazero v1.12.0/go.mod h1:LvKtzl2RqO4gyF27BiXU+nKAjcV8f38U+kP/q2vgxh0=
-github.com/yuin/goldmark/v2 v2.1.16 h1:MXvCVo+Cb2SVJ5cwJUzXetDjI7HECRJCkcqylEQtcJo=
-github.com/yuin/goldmark/v2 v2.1.16/go.mod h1:G6M4/qOFtfn01/o14BU1UR2Lo5N3S9Qo7xCuz/sHjGQ=
+github.com/yuin/goldmark/v2 v2.1.17 h1:UyfV65k2LHWe8ba737yfr9+p4v7LAOxQ2G61p9U6qjA=
+github.com/yuin/goldmark/v2 v2.1.17/go.mod h1:G6M4/qOFtfn01/o14BU1UR2Lo5N3S9Qo7xCuz/sHjGQ=
 go.yaml.in/yaml/v3 v3.0.6 h1:zcDfvjXEqTQmpjniUBLc91xYJMB2c4QOFxEF/LCEckM=
 go.yaml.in/yaml/v3 v3.0.6/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 go.yaml.in/yaml/v4 v4.0.0 h1:/LG1pNO84Z4l603j/xMn69CcS5OYhMQ/f7l2LoQUGuw=
