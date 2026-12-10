@@ -1,4 +1,5 @@
 const active = new Map();
+const downloadButtons = new WeakSet();
 let catalog;
 let watching = false;
 const identifier = /^[a-z0-9][a-z0-9._-]{0,127}$/;
@@ -47,7 +48,7 @@ function remove(block) {
         return;
     state.cleanup();
     state.frame.remove();
-    state.source.hidden = false;
+    state.restoreSource();
     state.finish();
     active.delete(block);
 }
@@ -62,6 +63,15 @@ function mount(block, module) {
     const html = htmlInput
         ? prepareHTML(source, transfer.signal).catch(() => null)
         : Promise.resolve("");
+    const sourceDisplay = source.style.getPropertyValue("display");
+    const sourceDisplayPriority = source.style.getPropertyPriority("display");
+    const restoreSource = () => {
+        source.hidden = false;
+        if (sourceDisplay)
+            source.style.setProperty("display", sourceDisplay, sourceDisplayPriority);
+        else
+            source.style.removeProperty("display");
+    };
     const frame = document.createElement("iframe");
     frame.className = "kumbuka-plugin-frame";
     frame.title = module.name;
@@ -69,12 +79,16 @@ function mount(block, module) {
     frame.setAttribute("referrerpolicy", "no-referrer");
     frame.setAttribute("allow", "camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'");
     frame.src = module.frame_url;
+    frame.style.visibility = "hidden";
     const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
     let finish;
     const ready = new Promise((resolve) => {
         finish = resolve;
     });
-    const timeout = window.setTimeout(() => remove(block), 15000);
+    const timeout = window.setTimeout(() => {
+        console.warn("Plugin frame did not become ready:", module.plugin_id, module.module_id);
+        remove(block);
+    }, 15000);
     const message = async (event) => {
         if (event.source !== frame.contentWindow ||
             typeof event.data !== "object" ||
@@ -119,11 +133,14 @@ function mount(block, module) {
             Number.isFinite(data.height)) {
             frame.style.height = `${Math.min(10000, Math.max(24, data.height))}px`;
             source.hidden = true;
+            source.style.setProperty("display", "none", "important");
+            frame.style.visibility = "visible";
             frame.dataset.pluginReady = "true";
             clearTimeout(timeout);
             finish();
         }
         else if (data.type === "kumbuka-plugin-error") {
+            console.warn("Plugin frame reported a rendering error:", module.plugin_id, module.module_id);
             remove(block);
         }
     };
@@ -134,6 +151,7 @@ function mount(block, module) {
         ready,
         finish,
         version: module.digest,
+        restoreSource,
         cleanup: () => {
             transfer.abort();
             clearTimeout(timeout);
@@ -143,10 +161,46 @@ function mount(block, module) {
     block.append(frame);
     return ready;
 }
+// Download only bounded, inert UTF-8 text from a trusted user action.
+function setupPluginDownloads(root) {
+    for (const button of root.querySelectorAll("[data-kumbuka-plugin][data-kumbuka-module] > button[data-kumbuka-download][data-kumbuka-payload]")) {
+        if (downloadButtons.has(button)) continue;
+        const filename = button.dataset.kumbukaDownload || "";
+        const payload = button.dataset.kumbukaPayload || "";
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}\.(yaml|yml|json|txt)$/.test(filename) || !payload || payload.length > 349528) continue;
+        let bytes;
+        try {
+            bytes = Uint8Array.from(atob(payload), (character) => character.charCodeAt(0));
+            if (bytes.length > 262144) continue;
+            new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        } catch { continue; }
+        downloadButtons.add(button);
+        button.addEventListener("click", (event) => {
+            if (!event.isTrusted || !navigator.userActivation.isActive) return;
+            const url = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = filename;
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
+        });
+        button.hidden = false;
+    }
+}
 function watch() {
     if (watching)
         return;
     watching = true;
+    let theme = document.documentElement.dataset.theme;
+    new MutationObserver(() => {
+        const next = document.documentElement.dataset.theme;
+        if (theme === next) return;
+        theme = next;
+        for (const block of active.keys()) {
+            if (block.hasAttribute("data-kumbuka-theme-sensitive")) remove(block);
+        }
+        void renderPluginModules();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     new MutationObserver(() => {
         for (const block of active.keys())
             if (!block.isConnected)
@@ -154,6 +208,7 @@ function watch() {
     }).observe(document.body, { childList: true, subtree: true });
 }
 export async function renderPluginModules(root = document) {
+    setupPluginDownloads(root);
     const blocks = [
         ...root.querySelectorAll("[data-kumbuka-plugin][data-kumbuka-module]"),
     ];

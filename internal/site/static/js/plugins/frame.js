@@ -18,6 +18,7 @@
             (input.html !== undefined &&
                 (typeof input.html !== "string" || input.html.length > 1_000_000)))
             return;
+        event.stopImmediatePropagation();
         started = true;
         const send = (type, height = 0) => parent.postMessage({ type, token: input.token, height }, "*");
         try {
@@ -55,6 +56,8 @@
                     : null;
                 if (!link)
                     return;
+                if (link.getAttribute("href")?.startsWith("#") && (!link.target || link.target === "_self"))
+                    return;
                 event.preventDefault();
                 if (event.isTrusted)
                     parent.postMessage({
@@ -87,7 +90,8 @@
                 characterData: true,
             });
         }
-        catch {
+        catch (error) {
+            console.error("Plugin rendering failed:", error);
             send("kumbuka-plugin-error");
         }
     });
