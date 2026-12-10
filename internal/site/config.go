@@ -112,6 +112,7 @@ func defaultConfig() Config {
 	preferences := domain.DefaultUserPreferences()
 
 	return Config{
+		ProjectRoot:             ".",
 		SiteName:                "Documentation",
 		SourceDir:               "docs",
 		OutputDir:               "site",
