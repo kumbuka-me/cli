@@ -23,8 +23,8 @@ github.com/jackc/puddle/v2 v2.2.3 h1:f8HoREISb3l5eO9coPgK7U3hKLhWGokOFVcThl5jrao
 github.com/jackc/puddle/v2 v2.2.3/go.mod h1:vriiEXHvEE654aYKXXjOvZM39qJ0q+azkZFrfEOc3H4=
 github.com/kaugesaar/lucide-go v0.48.0 h1:9ifrHwq5eYmlH7NasanFCf+su9jZ0aIYG5vq6sFsDdw=
 github.com/kaugesaar/lucide-go v0.48.0/go.mod h1:XewB1pV8an9xmQ3+x7riCwjCtCrwfeUTaI3fiBhfjbY=
-github.com/kumbuka-me/kumbuka v0.74.0 h1:J413DclLi0J0mTQ+DPhuZEnb4KgsRaEm03hzWuRLKN4=
-github.com/kumbuka-me/kumbuka v0.74.0/go.mod h1:rkK9cw7I054qC0pnpNfvsa0YCInI8dgqkXZ1/BevVHk=
+github.com/kumbuka-me/kumbuka v0.75.0 h1:uOjpbMe5LcXs5q6+0U7JFrhnlNQTkbevfQ8XdXzXHag=
+github.com/kumbuka-me/kumbuka v0.75.0/go.mod h1:rkK9cw7I054qC0pnpNfvsa0YCInI8dgqkXZ1/BevVHk=
 github.com/kumbuka-me/sdk v0.34.0 h1:IZj+AZXhlf2UDr5dWL3Nc57GFbjX1Anri92cn78Rq9o=
 github.com/kumbuka-me/sdk v0.34.0/go.mod h1:C6vsLi2LhFGW/2qT1GiKBQid3MFyTb5kAB8dtopQXaE=
 github.com/microcosm-cc/bluemonday v1.0.27 h1:MpEUotklkwCSLeH+Qdx1VJgNqLlpY2KXwXFM08ygZfk=
