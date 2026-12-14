@@ -90,6 +90,8 @@ type viewData struct {
 	ActiveTheme string
 	// NavigationStyle is the configured desktop layout.
 	NavigationStyle domain.NavigationStyle
+	// CodeCopyButtons enables clipboard buttons on rendered code blocks.
+	CodeCopyButtons bool
 	// NavigationDensity is the configured navigation spacing.
 	NavigationDensity domain.NavigationDensity
 	// SidebarWidth is the configured desktop sidebar width in pixels.
@@ -317,6 +319,7 @@ func commonViewData(plan buildPlan, branding brandingData) viewData {
 		Language:                plan.config.Language,
 		ActiveTheme:             plan.config.Theme,
 		NavigationStyle:         plan.config.NavigationStyle,
+		CodeCopyButtons:         plan.config.CodeCopyButtons,
 		NavigationDensity:       plan.config.NavigationDensity,
 		SidebarWidth:            plan.config.SidebarWidth,
 		ExpandContentWhenHidden: plan.config.ExpandContentWhenHidden,

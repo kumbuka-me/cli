@@ -52,13 +52,15 @@ function setupMarkdownTabs(group) {
 export function setupMarkdownEnhancements(root = document) {
     for (const group of root.querySelectorAll(".markdown-tabs"))
         setupMarkdownTabs(group);
-    setupCodeCopyButtons(root);
+    if (document.body.dataset.codeCopyButtons !== "false")
+        setupCodeCopyButtons(root);
 }
 function setupCodeCopyButtons(root = document) {
     for (const pre of root.querySelectorAll(".prose pre")) {
         const code = pre.querySelector(":scope > code");
+        const pluginContainer = pre.closest("[data-kumbuka-plugin]");
         if (!code ||
-            Boolean(pre.closest("[data-kumbuka-plugin]")) ||
+            (pluginContainer && !pluginContainer.hasAttribute("data-kumbuka-code-block")) ||
             pre.parentElement?.classList.contains("code-block"))
             continue;
         const wrapper = document.createElement("div");

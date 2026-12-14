@@ -277,6 +277,7 @@ func TestBuilderBuildsReadOnlyStaticSite(t *testing.T) {
 	config.SourceDir = source
 	config.OutputDir = output
 	config.NavigationStyle = domain.NavigationStyleTopbar
+	config.CodeCopyButtons = false
 	config.NavigationDensity = domain.NavigationDensityCompact
 	config.SidebarWidth = 360
 	config.Footer = "Kumbuka documentation"
@@ -303,6 +304,7 @@ func TestBuilderBuildsReadOnlyStaticSite(t *testing.T) {
 	assert.NotContains(t, string(home), "Read-only static site")
 	assert.Contains(t, string(home), "<footer>Kumbuka documentation</footer>")
 	assert.Contains(t, string(home), `data-navigation-style="topbar"`)
+	assert.Contains(t, string(home), `data-code-copy-buttons="false"`)
 	assert.Contains(t, string(home), `data-navigation-density="compact"`)
 	assert.Contains(t, string(home), `style="--sidebar: 360px"`)
 	assert.Contains(t, string(home), `class="desktop-top-navigation"`)

@@ -82,6 +82,14 @@ Legacy `.toml` site configurations continue to load when explicitly passed throu
 
 Kumbuka's database-backed wiki manages its own navigation through **Administration → Navigation**.
 
+## Code copy buttons
+
+Plain and syntax-highlighted code blocks show a Copy button by default. To disable these buttons across the generated site, set this top-level option in `kumbuka-site.yaml`.
+
+```yaml
+code_copy_buttons: false
+```
+
 ## Custom stylesheets
 
 Static navigation defaults to regular links (400), medium sections and actions (500), and semibold active links (600). To override these or other styles, add an optional stylesheet in `kumbuka-site.yaml`:

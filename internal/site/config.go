@@ -50,6 +50,8 @@ type Config struct {
 	Language string `toml:"language" yaml:"language"`
 	// NavigationStyle selects the desktop navigation layout.
 	NavigationStyle domain.NavigationStyle `toml:"navigation_style" yaml:"navigation_style"`
+	// CodeCopyButtons enables clipboard buttons on rendered code blocks.
+	CodeCopyButtons bool `toml:"code_copy_buttons" yaml:"code_copy_buttons"`
 	// NavigationDensity selects the navigation spacing preset.
 	NavigationDensity domain.NavigationDensity `toml:"navigation_density" yaml:"navigation_density"`
 	// Navigation defines an optional ordered tree of explicit pages and sections.
@@ -119,6 +121,7 @@ func defaultConfig() Config {
 		Theme:                   themes.DefaultTheme,
 		Language:                "en",
 		NavigationStyle:         preferences.NavigationStyle,
+		CodeCopyButtons:         true,
 		NavigationDensity:       preferences.NavigationDensity,
 		SidebarWidth:            preferences.SidebarWidth,
 		ExpandContentWhenHidden: true,

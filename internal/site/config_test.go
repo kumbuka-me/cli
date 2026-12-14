@@ -196,6 +196,7 @@ func TestDefaultConfigUsesGenericBranding(t *testing.T) {
 	assert.Empty(t, config.Favicon)
 	assert.Empty(t, config.FaviconICO)
 	assert.Equal(t, domain.NavigationStyleSidebar, config.NavigationStyle)
+	assert.True(t, config.CodeCopyButtons)
 	assert.Equal(t, domain.NavigationDensityComfortable, config.NavigationDensity)
 	assert.Equal(t, domain.DefaultSidebarWidth, config.SidebarWidth)
 	assert.Equal(t, domain.RobotsPolicyAllow, config.RobotsPolicy)
@@ -395,6 +396,7 @@ site_url: https://example.test/docs/
 source_dir: content
 output_dir: site
 navigation_style: tree
+code_copy_buttons: false
 navigation_density: compact
 expand_content_when_hidden: false
 sidebar_width: 300
@@ -419,6 +421,7 @@ nav:
 	assert.Equal(t, "Kumbuka", config.SiteName)
 	assert.Equal(t, "https://example.test/docs/", config.SiteURL)
 	assert.Equal(t, "content", config.SourceDir)
+	assert.False(t, config.CodeCopyButtons)
 	assert.Equal(t, domain.NavigationStyleTree, config.NavigationStyle)
 	assert.Equal(t, domain.NavigationDensityCompact, config.NavigationDensity)
 	assert.False(t, config.ExpandContentWhenHidden)
