@@ -84,6 +84,8 @@ Kumbuka's database-backed wiki manages its own navigation through **Administrati
 
 ## Code copy buttons
 
+To hide the button on a single fenced block, add `copy=false` to its opening fence (for example, ```` ```text copy=false ````). The site-wide setting takes precedence.
+
 Plain and syntax-highlighted code blocks show a Copy button by default. To disable these buttons across the generated site, set this top-level option in `kumbuka-site.yaml`.
 
 ```yaml

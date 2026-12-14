@@ -33,6 +33,8 @@ test("copy buttons handle rendered code and skip plugin diagrams", async (t) => 
           </div>
           <pre><code>  plain &amp; simple
 </code></pre>
+          <pre data-kumbuka-copy="false"><code>plain output</code></pre>
+          <div data-kumbuka-code-block data-kumbuka-plugin="me.kumbuka.syntax-highlighting" data-kumbuka-copy="false"><pre><code>highlighted output</code></pre></div>
           <div data-kumbuka-plugin="me.kumbuka.mermaid"><pre><code>graph LR</code></pre></div>
         </main>
         <script type="module">
@@ -47,7 +49,9 @@ test("copy buttons handle rendered code and skip plugin diagrams", async (t) => 
   assert.equal(await buttons.count(), 2);
   assert.equal(await page.locator('[data-kumbuka-plugin="me.kumbuka.mermaid"] button').count(), 0);
 
-  const highlighted = page.locator("[data-kumbuka-code-block]");
+  assert.equal(await page.locator('[data-kumbuka-copy="false"] button, .code-block:has(pre[data-kumbuka-copy="false"]) button').count(), 0);
+
+  const highlighted = page.locator("[data-kumbuka-code-block]").first();
   await highlighted.locator("pre").hover();
   await highlighted.getByRole("button").click();
   assert.equal(await page.evaluate(() => window.copiedText), "if a < b {\n}\n");
@@ -63,6 +67,6 @@ test("copy buttons handle rendered code and skip plugin diagrams", async (t) => 
     [...document.querySelectorAll(".code-copy-button")].every((el) => el.textContent === "Copy")
   );
   await page.goto("http://localhost/?copy=false");
-  assert.equal(await page.locator("pre > code").count(), 3);
+  assert.equal(await page.locator("pre > code").count(), 5);
   assert.equal(await buttons.count(), 0);
 });

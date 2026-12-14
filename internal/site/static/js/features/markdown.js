@@ -60,6 +60,7 @@ function setupCodeCopyButtons(root = document) {
         const code = pre.querySelector(":scope > code");
         const pluginContainer = pre.closest("[data-kumbuka-plugin]");
         if (!code ||
+            pre.closest('[data-kumbuka-copy="false"]') ||
             (pluginContainer && !pluginContainer.hasAttribute("data-kumbuka-code-block")) ||
             pre.parentElement?.classList.contains("code-block"))
             continue;
