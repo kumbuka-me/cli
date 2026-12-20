@@ -3,9 +3,8 @@ package mirror
 
 import (
 	appkitconfig "github.com/containeroo/appkit/config"
-	"github.com/containeroo/tinyflags"
-
 	appkitlogging "github.com/containeroo/appkit/logging"
+	"github.com/containeroo/tinyflags"
 )
 
 const defaultOutputDir = "kumbuka-mirror"
@@ -29,10 +28,8 @@ func BindFlags(flags *tinyflags.FlagSet) func() Config {
 		LogFormat: appkitlogging.LogFormatText,
 	}
 
-	flags.SecretVar(&cfg.DatabaseURL, "database-url", tinyflags.Secret{}, "PostgreSQL connection URL").
-		Required().
-		Placeholder("URL").
-		Value()
+	var database appkitconfig.Postgres
+	appkitconfig.RegisterDatabaseURL(flags, &database, appkitconfig.PostgresOptions{})
 	flags.StringVar(&cfg.OutputDir, "output", defaultOutputDir, "Directory that receives the Git-friendly mirror").
 		Placeholder("DIR").
 		Value()
@@ -40,6 +37,7 @@ func BindFlags(flags *tinyflags.FlagSet) func() Config {
 
 	return func() Config {
 		finishLogFormat()
+		cfg.DatabaseURL = database.URL
 		return cfg
 	}
 }
