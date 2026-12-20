@@ -12,7 +12,7 @@ import (
 // Run opens PostgreSQL and writes a complete mirror into the configured output directory.
 func Run(ctx context.Context, cfg Config, stdout io.Writer) error {
 	logger := appkitlogging.Setup(cfg.LogFormat, false, stdout).With("component", "mirror")
-	database, err := mirrorexport.OpenPostgres(ctx, cfg.DatabaseURL)
+	database, err := mirrorexport.OpenPostgres(ctx, cfg.DatabaseURL.Reveal())
 	if err != nil {
 		return err
 	}

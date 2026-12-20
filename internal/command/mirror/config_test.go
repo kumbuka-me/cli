@@ -22,7 +22,8 @@ func TestFlags(t *testing.T) {
 	}))
 
 	config := resolve()
-	assert.Equal(t, "postgres://user:pass@localhost/kumbuka", config.DatabaseURL)
+	assert.Equal(t, "postgres://user:pass@localhost/kumbuka", config.DatabaseURL.Reveal())
+	assert.Equal(t, "[REDACTED]", flags.Overrides().Values()["database-url"])
 	assert.Equal(t, "snapshot", config.OutputDir)
 	assert.Equal(t, appkitlogging.LogFormatJSON, config.LogFormat)
 }
