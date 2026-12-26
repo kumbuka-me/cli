@@ -3,7 +3,7 @@ module github.com/kumbuka-me/cli
 go 1.27.0
 
 require (
-	github.com/containeroo/appkit v0.16.0
+	github.com/containeroo/appkit v0.17.0
 	github.com/containeroo/tinyflags v0.19.0
 	github.com/jackc/pgx/v5 v5.14.0
 	github.com/kumbuka-me/kumbuka v0.76.0
@@ -16,7 +16,7 @@ require (
 
 require (
 	github.com/aymerick/douceur v0.2.0 // indirect
-	github.com/containeroo/httpkit v0.4.1 // indirect
+	github.com/containeroo/httpkit v0.5.1 // indirect
 	github.com/go-quickjs/go-intl v0.11.0 // indirect
 	github.com/go-quickjs/go-quickjs v0.48.0 // indirect
 	github.com/gorilla/css v1.0.1 // indirect
