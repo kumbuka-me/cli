@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/containeroo/appkit v0.16.0
 	github.com/containeroo/tinyflags v0.19.0
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.0
 	github.com/kumbuka-me/kumbuka v0.76.0
 	github.com/kumbuka-me/sdk v0.34.0
 	github.com/pelletier/go-toml/v2 v2.4.3
@@ -22,7 +22,7 @@ require (
 	github.com/gorilla/css v1.0.1 // indirect
 	github.com/jackc/pgpassfile v1.0.0 // indirect
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
-	github.com/jackc/puddle/v2 v2.2.3 // indirect
+	github.com/jackc/puddle/v2 v2.2.4 // indirect
 	github.com/kaugesaar/lucide-go v0.48.0 // indirect
 	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/microcosm-cc/bluemonday v1.0.27 // indirect
