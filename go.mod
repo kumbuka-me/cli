@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	github.com/containeroo/appkit v0.16.0
 	github.com/containeroo/tinyflags v0.19.0
-	github.com/jackc/pgx/v5 v5.14.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/kumbuka-me/kumbuka v0.76.0
 	github.com/kumbuka-me/sdk v0.34.0
 	github.com/pelletier/go-toml/v2 v2.4.3
